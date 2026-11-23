@@ -1,5 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link, NavLink, Outlet, useLocation, useNavigate, useParams } from "react-router";
+import {
+  Link,
+  NavLink,
+  Outlet,
+  useLocation,
+  useNavigate,
+  useParams,
+} from "react-router";
 import { sampleProducts } from "../data/sampleProducts";
 import "./AdminPage.css";
 
@@ -121,7 +128,7 @@ export function AdminProductList() {
   // 상품가져오기
   useEffect(() => {
     async function loadProducts() {
-      const response = await fetch("/api/products");
+      const response = await fetch("/api/admin/products");
       const data = await response.json();
       setProducts(data);
     }
@@ -143,8 +150,9 @@ export function AdminProductList() {
       products.filter((product) => {
         const query = search.trim().toLocaleLowerCase();
 
-        const productCategoryName= categoryOptions.find(
-          (item)=> item.id=== product.categoryId)?.name ?? "";
+        const productCategoryName =
+          categoryOptions.find((item) => item.id === product.categoryId)
+            ?.name ?? "";
 
         const matchesSearch =
           !query ||
@@ -188,7 +196,10 @@ export function AdminProductList() {
       )}
       <div className="admin-preview-note" role="note">
         <span className="admin-note-label">DB</span>
-        <p>상품 목록은 API에서 불러옵니다. 기본 옵션 재고는 상품과 함께 저장됩니다.</p>
+        <p>
+          상품 목록은 API에서 불러옵니다. 기본 옵션 재고는 상품과 함께
+          저장됩니다.
+        </p>
       </div>
 
       <section className="admin-list-section" aria-label="상품 검색 및 목록">
@@ -250,11 +261,10 @@ export function AdminProductList() {
               </tr>
             </thead>
             <tbody>
-
               {/* map: 상품 배열을 하나씩 꺼내 화면요소로 바꾸는 기능... 필터를 통과한 filteredProducts 안의 상품들을
               하나씩 꺼내 tr로 만듬 = 카테고리 상품 다 꺼내  */}
               {filteredProducts.map((product) => (
-                <tr key = {product.id}>
+                <tr key={product.id}>
                   <td>
                     <div className="admin-product-cell">
                       <img src={product.thumbnailUrl} alt="" />
@@ -269,8 +279,8 @@ export function AdminProductList() {
                     {/* 카테고리 목록에서 상품의 categoryId와 같은 ID를 찾아 이름을 보여줘.
                     못 찾았으면 ?? 뒤의 “카테고리 ID”를 보여줘.*/}
                     {categoryOptions.find(
-                      (item) => item.id === product.categoryId)?.name 
-                      ?? `카테고리 ${product.categoryId}`}
+                      (item) => item.id === product.categoryId,
+                    )?.name ?? `카테고리 ${product.categoryId}`}
                   </td>
                   <td className="admin-number">
                     {product.basePrice.toLocaleString("ko-KR")}원
@@ -553,22 +563,27 @@ export function AdminProductForm() {
     setMessage("");
     setMessageIsError(false);
 
+    // 등록요청
     try {
-      const response = await fetch("/api/products", {
+      const response = await fetch("/api/admin/products", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
 
       if (response.status === 201) {
+        // response.status는 상태코드
         navigate("/admin/products", {
           state: { successMessage: "상품이 등록되었습니다." },
         });
         return;
       }
 
+      // 응답 json을 객체로 바꿈, 본문이 비어 못 읽으면 빈객체 {}로 오류로 멈추지 않게함
       const responseData = await response.json().catch(() => ({}));
+
       if (response.status === 400) {
+        // 백앤드의 고객센터 1. 할인가, 3.없는카테고리.... 백엔드에 정한 글 을 가져온다
         if (typeof responseData.message === "string") {
           setErrors({});
           setMessage(responseData.message);
@@ -577,7 +592,7 @@ export function AdminProductForm() {
         }
 
         const apiFieldToFormField = {
-          categoryId: "category",
+          categoryId: "category", // 서버이름 -> 화면이름
           thumbnailUrl: "thumbnail",
           shippingFeeMetro: "metroFee",
           shippingFeeOther: "otherFee",
@@ -757,8 +772,13 @@ export function AdminProductForm() {
               )}
             </div>
             <div className="admin-upload-actions">
-              <label className="admin-field admin-image-url-field" style={{ width: "min(100%, 420px)" }}>
-                <span>대표 이미지 주소 <b>*</b></span>
+              <label
+                className="admin-field admin-image-url-field"
+                style={{ width: "min(100%, 420px)" }}
+              >
+                <span>
+                  대표 이미지 주소 <b>*</b>
+                </span>
                 <input
                   type="text"
                   value={thumbnail}
@@ -856,7 +876,10 @@ export function AdminProductForm() {
                     <li key={file.id}>
                       <img src={file.url} alt="" />
                       <span>{file.name}</span>
-                      <button type="button" onClick={() => removeDetailImage(file)}>
+                      <button
+                        type="button"
+                        onClick={() => removeDetailImage(file)}
+                      >
                         제거
                       </button>
                     </li>
@@ -876,7 +899,9 @@ export function AdminProductForm() {
             </div>
           </div>
           <label className="admin-field" style={{ maxWidth: 360 }}>
-            <span>재고 수량 <b>*</b></span>
+            <span>
+              재고 수량 <b>*</b>
+            </span>
             <input
               type="number"
               min="0"
@@ -957,7 +982,9 @@ export function AdminProductForm() {
                               )}
                             </>
                           ) : (
-                            <span className="admin-option-empty">선택 없음</span>
+                            <span className="admin-option-empty">
+                              선택 없음
+                            </span>
                           )}
                         </td>
                         <td>
@@ -965,13 +992,19 @@ export function AdminProductForm() {
                             <input
                               value={variant.size}
                               onChange={(event) =>
-                                setVariantField(index, "size", event.target.value)
+                                setVariantField(
+                                  index,
+                                  "size",
+                                  event.target.value,
+                                )
                               }
                               placeholder="예: 120cm"
                               aria-label={`조합 ${index + 1} 사이즈`}
                             />
                           ) : (
-                            <span className="admin-option-empty">선택 없음</span>
+                            <span className="admin-option-empty">
+                              선택 없음
+                            </span>
                           )}
                         </td>
                         <td>
@@ -1149,7 +1182,11 @@ export function AdminProductForm() {
             type="submit"
             disabled={isSubmitting}
           >
-            {isSubmitting ? "등록 중..." : isEditing ? "수정 내용 확인" : "상품 등록"}
+            {isSubmitting
+              ? "등록 중..."
+              : isEditing
+                ? "수정 내용 확인"
+                : "상품 등록"}
           </button>
         </div>
         {message && (
