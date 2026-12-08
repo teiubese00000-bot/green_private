@@ -1,0 +1,155 @@
+.x1280-login-page {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 32px 20px;
+  background: #fff;
+  color: #222;
+  font-family: "Segoe UI", "Malgun Gothic", sans-serif;
+}
+
+.x1280-login-card {
+  width: min(100%, 480px);
+  padding: 42px 46px 30px;
+  border: 1px solid #e5e4e2;
+  background: #fff;
+}
+
+.x1280-login-brand {
+  display: inline-block;
+  color: #1d1b18;
+  font-family: Arial, "Malgun Gothic", sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  white-space: nowrap;
+}
+
+.x1280-login-content {
+  margin-top: 56px;
+}
+
+.x1280-login-eyebrow {
+  color: #827d77;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+}
+
+.x1280-login-content h1 {
+  margin-top: 10px;
+  color: #24211e;
+  font-size: clamp(25px, 5vw, 32px);
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  line-height: 1.3;
+}
+
+.x1280-login-description {
+  margin-top: 12px;
+  color: #77726d;
+  font-size: 13px;
+  line-height: 1.7;
+  word-break: keep-all;
+}
+
+.x1280-login-form {
+  display: grid;
+  gap: 10px;
+  margin-top: 30px;
+}
+
+.x1280-login-form label {
+  color: #4d4944;
+  font-size: 12px;
+}
+
+.x1280-login-form input {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 12px;
+  border: 1px solid #d9d7d4;
+  border-radius: 0;
+  background: #fff;
+  color: #292622;
+  font: inherit;
+  font-size: 13px;
+}
+
+.x1280-login-form input:focus-visible {
+  outline: 1px solid #5c564f;
+  border-color: #5c564f;
+}
+
+.x1280-login-primary,
+.x1280-login-secondary {
+  width: 100%;
+  min-height: 46px;
+  margin-top: 12px;
+  padding: 0 16px;
+  border: 1px solid #5c564f;
+  border-radius: 0;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.x1280-login-primary {
+  background: #5c564f;
+  color: #fff;
+}
+
+.x1280-login-secondary {
+  background: #fff;
+  color: #4d4944;
+}
+
+.x1280-service-password {
+  min-height: 84px;
+  margin-top: 28px;
+  color: #1d1b18;
+  font-size: clamp(42px, 10vw, 60px);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.x1280-login-time {
+  margin-top: 10px;
+  color: #77726d;
+  font-size: 12px;
+  text-align: center;
+}
+
+.x1280-login-time strong {
+  margin-left: 6px;
+  color: #292622;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.x1280-login-back {
+  display: block;
+  width: fit-content;
+  margin: 42px auto 0;
+  color: #77726d;
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@media (max-width: 520px) {
+  .x1280-login-card {
+    padding: 30px 24px 25px;
+  }
+
+  .x1280-login-content {
+    margin-top: 44px;
+  }
+
+  .x1280-login-back {
+    margin-top: 34px;
+  }
+}

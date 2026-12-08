@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router'
 import { AdminLayout, AdminProductForm, AdminProductList } from './admin/AdminPage'
-import { AdminLoginPage, CustomerLoginPage } from './auth/LoginPage'
+import AdminLoginPage from './admin/AdminLoginPage'
+import { CustomerLoginPage } from './auth/LoginPage'
 import HomePage from './pages/HomePage'
 import './App.css'
 
