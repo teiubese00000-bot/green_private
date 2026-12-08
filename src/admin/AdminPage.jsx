@@ -45,7 +45,7 @@ function PageHeading({ eyebrow, title, description, action }) {
 
 export function AdminLayout() {
   const navigate = useNavigate();
-  const [checked, seyChecked] = useState(false); //검사 끝났나
+  const [checked, setChecked] = useState(false); //검사 끝났나
 
   useEffect(() => {
     async function checkLogin() {
@@ -58,6 +58,11 @@ export function AdminLayout() {
     }
     checkLogin();
   }, [navigate]);
+
+  async function handleLogout(){
+    await fetch("/api/admin/logout", {method:"POST"});  // 서버: 수첩버려줘
+    navigate("/admin/login", {replace:true});   // 로그인 화면으로
+  }
   if (!checked) return null; // 검사중에는 안보여줌
 
   return (
@@ -122,7 +127,13 @@ export function AdminLayout() {
             <span className="admin-topbar-divider">/</span>
             <span>관리자</span>
           </div>
-          <span className="admin-topbar-status">프론트엔드 미리보기</span>
+                    <button
+            type="button"
+            className="admin-topbar-status"
+            onClick={handleLogout}
+          >
+            로그아웃
+          </button>
         </header>
         <main className="admin-content">
           <Outlet />
