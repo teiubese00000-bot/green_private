@@ -44,6 +44,22 @@ function PageHeading({ eyebrow, title, description, action }) {
 }
 
 export function AdminLayout() {
+  const navigate = useNavigate();
+  const [checked, seyChecked] = useState(false); //검사 끝났나
+
+  useEffect(() => {
+    async function checkLogin() {
+      const res = await fetch("/api/admin/me");
+      if (!res.ok) {
+        navigate("/admin/login", { replace: true }); // 손목밴드 없음->로그인으로
+        return;
+      }
+      setChecked(true); // 손목밴드있음-> 통과
+    }
+    checkLogin();
+  }, [navigate]);
+  if (!checked) return null; // 검사중에는 안보여줌
+
   return (
     <div className="admin-shell">
       <aside className="admin-sidebar">
