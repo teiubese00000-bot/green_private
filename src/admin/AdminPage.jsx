@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { getCsrfToken } from "../api/csrf";
 import {
   Link,
   NavLink,
@@ -59,9 +60,13 @@ export function AdminLayout() {
     checkLogin();
   }, [navigate]);
 
-  async function handleLogout(){
-    await fetch("/api/admin/logout", {method:"POST"});  // 서버: 수첩버려줘
-    navigate("/admin/login", {replace:true});   // 로그인 화면으로
+  async function handleLogout() {
+    const csrfToken = await getCsrfToken(); // 암구호 받아오기
+    await fetch("/api/admin/logout", {
+      method: "POST",
+      headers: { "X-CSRF-TOKEN": csrfToken }, // 암구호 내기
+    }); // 서버: 수첩버려줘
+    navigate("/admin/login", { replace: true }); // 로그인 화면으로
   }
   if (!checked) return null; // 검사중에는 안보여줌
 
@@ -127,7 +132,7 @@ export function AdminLayout() {
             <span className="admin-topbar-divider">/</span>
             <span>관리자</span>
           </div>
-                    <button
+          <button
             type="button"
             className="admin-topbar-status"
             onClick={handleLogout}
@@ -592,9 +597,14 @@ export function AdminProductForm() {
 
     // 등록요청
     try {
+      const csrfToken = await getCsrfToken(); // 암구호 받기
+
       const response = await fetch("/api/admin/products", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRF-TOKEN": csrfToken, //암구호 내기
+        },
         body: JSON.stringify(payload),
       });
 

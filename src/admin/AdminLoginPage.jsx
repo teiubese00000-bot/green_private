@@ -1,4 +1,5 @@
 import { Link, useNavigate } from "react-router";
+import { getCsrfToken } from "../api/csrf";
 import "./AdminLoginPage.css";
 import { useRef, useState } from "react";
 
@@ -15,12 +16,17 @@ export default function AdminLoginPage() {
   // eslint-disable-next-line no-unused-vars
 
   async function handleStart(e) {
+    const csrfToken = await getCsrfToken(); //창구에서 암구호 받아오기
+
     const res = await fetch("/api/auth/x1280/start", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        "X-CSRF-TOKEN": csrfToken, // 암구호 내기
+      },
       body: JSON.stringify({ userId }),
     });
-    if (!res.ok) {npm
+    if (!res.ok) {
       setStatus("failed");
       return;
     }
