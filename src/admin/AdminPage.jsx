@@ -176,6 +176,27 @@ export function AdminProductList() {
     loadCategories();
   }, []);
 
+// 베스트 선택
+async function handleToggleBest(product){
+  const csrfToken = await getCsrfToken();   // 암구호
+  const res= await fetch(`/api/admin/products/${product.id}/best`, {
+    method:"PATCH",
+    headers: { "X-CSRF-TOKEN": csrfToken },
+
+  });
+  const data = await res.json();
+
+  if(!res.ok){                // 400
+    alert(data.message ?? "4개를 초과했어요");
+    return;
+  }
+  setProducts((current)=>       // 바뀐 상품만 갈아끼우기 
+  current.map((item)=>(item.id===data.id ? data:item)));
+
+}
+
+
+
   // 카테고리별 검색 useMemo: 상태가 바뀔때마다 새로 필터링
   const filteredProducts = useMemo(
     () =>
@@ -345,6 +366,13 @@ export function AdminProductList() {
                   </td>
                   <td>
                     <div className="admin-row-actions">
+                      <button type ="button" onClick={()=>handleToggleBest(product)}>
+                      {/* 켜져 있으면 ★, 꺼져 있으면 ☆ */}
+                        {product.isBest ? "★ 베스트 " : "☆ 베스트"}
+                      </button>
+
+
+
                       <button
                         type="button"
                         onClick={() =>
