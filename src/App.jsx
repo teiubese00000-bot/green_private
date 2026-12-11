@@ -4,12 +4,15 @@ import AdminLoginPage from './admin/AdminLoginPage'
 import { CustomerLoginPage } from './auth/LoginPage'
 import HomePage from './pages/HomePage'
 import './App.css'
+import ProductDetailPage from './pages/ProductDetailPage'
 
 export default function App() {
   return (
     <Routes>
       <Route path="/" element={<HomePage />} />
       <Route path="/login" element={<CustomerLoginPage />} />
+      <Route path= "/products/:id" element={<ProductDetailPage />} />
+
       <Route path="/admin/login" element={<AdminLoginPage />} />
       <Route path="/admin" element={<AdminLayout />}>
         <Route index element={<Navigate to="products" replace />} />
