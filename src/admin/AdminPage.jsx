@@ -433,6 +433,7 @@ export function AdminProductForm() {
   const [otherFee, setOtherFee] = useState("0");
   const [isVisible, setIsVisible] = useState(true);
   const [isSalePaused, setIsSalePaused] = useState(false);
+  const [isBest, setIsBest] = useState(false);
   const [errors, setErrors] = useState({});
   const [message, setMessage] = useState("");
   const [messageIsError, setMessageIsError] = useState(false);
@@ -614,6 +615,7 @@ export function AdminProductForm() {
       description: description.trim() || null,
       isVisible,
       isSalePaused,
+      isBest,
       shippingFeeMetro: Number(metroFee),
       shippingFeeOther: Number(otherFee),
       stockQuantity: Number(variants[0].stockQuantity),
@@ -1230,6 +1232,14 @@ export function AdminProductForm() {
                 onChange={(event) => setIsSalePaused(event.target.checked)}
               />{" "}
               판매 중지
+            </label>
+            <label>
+              <input
+                type="checkbox"
+                checked={isBest}
+                onChange={(event) => setIsBest(event.target.checked)}
+              />{" "}
+              베스트
             </label>
           </div>
         </section>

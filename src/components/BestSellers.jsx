@@ -10,7 +10,7 @@ export default function BestSellers() {
   // 화면 처음 열릴때 한번: 서버에서 공개 상품 받아오기
   useEffect(()=> {
     async function loadProducts() {
-      const res =await fetch('/api/products') // 주문
+      const res =await fetch('/api/products/best') // 주문
       const data= await res.json()    // 봉투뜯기
       console.log('베스셀러', data)     // 확인
       setProducts(data)               // 창구에 바꿔라
@@ -39,7 +39,7 @@ export default function BestSellers() {
         <p>지금, 가장 사랑받는 취향들.<br />일상에 오래 함께할 아이템을 만나보세요.</p>
       </div>
       <ul ref={listRef} className={`best-grid${isVisible ? ' is-visible' : ''}`}>
-        {products.slice(0, 4).map(product => (
+        {products.map(product => (
           <li className="best-slot" key={product.id}>
             <ProductCard product={product} variant="best" />
           </li>
