@@ -199,6 +199,26 @@ export function AdminProductList() {
     );
   }
 
+  // 상품 삭제
+  async function handleDelete(product) {
+    if (!window.confirm(`'${product.name}' 상품을 삭제할까요?`)) return;
+
+    const csrfToken = await getCsrfToken(); // 암구호
+    const res = await fetch(`/api/admin/products/${product.id}`, {
+      method: "DELETE",
+      headers: { "X-CSRF-TOKEN": csrfToken },
+    });
+
+    if (res.status !== 204) {
+      const data = await res.json().catch(() => ({}));
+      alert(data.message ?? "삭제하지 못했어요");
+      return;
+    }
+
+    // 화면에서 지운 상품만 빼기
+    setProducts((current) => current.filter((item) => item.id !== product.id));
+  }
+
   // 카테고리별 검색 useMemo: 상태가 바뀔때마다 새로 필터링
   const filteredProducts = useMemo(
     () =>
@@ -386,8 +406,7 @@ export function AdminProductList() {
                       </button>
                       <button
                         type="button"
-                        disabled
-                        title="API 연결 후 사용할 수 있습니다"
+                        onClick={() => handleDelete(product)}
                       >
                         삭제
                       </button>
