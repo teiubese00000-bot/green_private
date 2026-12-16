@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { getCsrfToken } from "../api/csrf";
+import { uploadImage } from "../api/upload";
 import {
   Link,
   NavLink,
@@ -27,9 +28,10 @@ const newVariant = () => ({
   additionalPrice: "0",
   stockQuantity: "0",
 });
-const MAX_IMAGE_SIZE = 10 * 1024 * 1024;
+const MAX_IMAGE_SIZE = 5 * 1024 * 1024; // 서버와 같은 5MB
 // 2차 기능 UI는 코드를 보존하고 현재 등록 화면에서만 숨깁니다.
 const SHOW_PHASE_TWO_UI = false;
+const SHOW_IMAGE_UPLOAD = true; // 이미지 업로드는 보이기
 
 function PageHeading({ eyebrow, title, description, action }) {
   return (
@@ -176,26 +178,26 @@ export function AdminProductList() {
     loadCategories();
   }, []);
 
-// 베스트 선택
-async function handleToggleBest(product){
-  const csrfToken = await getCsrfToken();   // 암구호
-  const res= await fetch(`/api/admin/products/${product.id}/best`, {
-    method:"PATCH",
-    headers: { "X-CSRF-TOKEN": csrfToken },
+  // 베스트 선택
+  async function handleToggleBest(product) {
+    const csrfToken = await getCsrfToken(); // 암구호
+    const res = await fetch(`/api/admin/products/${product.id}/best`, {
+      method: "PATCH",
+      headers: { "X-CSRF-TOKEN": csrfToken },
+    });
+    const data = await res.json();
 
-  });
-  const data = await res.json();
-
-  if(!res.ok){                // 400
-    alert(data.message ?? "4개를 초과했어요");
-    return;
+    if (!res.ok) {
+      // 400
+      alert(data.message ?? "4개를 초과했어요");
+      return;
+    }
+    setProducts(
+      (
+        current, // 바뀐 상품만 갈아끼우기
+      ) => current.map((item) => (item.id === data.id ? data : item)),
+    );
   }
-  setProducts((current)=>       // 바뀐 상품만 갈아끼우기 
-  current.map((item)=>(item.id===data.id ? data:item)));
-
-}
-
-
 
   // 카테고리별 검색 useMemo: 상태가 바뀔때마다 새로 필터링
   const filteredProducts = useMemo(
@@ -366,12 +368,13 @@ async function handleToggleBest(product){
                   </td>
                   <td>
                     <div className="admin-row-actions">
-                      <button type ="button" onClick={()=>handleToggleBest(product)}>
-                      {/* 켜져 있으면 ★, 꺼져 있으면 ☆ */}
+                      <button
+                        type="button"
+                        onClick={() => handleToggleBest(product)}
+                      >
+                        {/* 켜져 있으면 ★, 꺼져 있으면 ☆ */}
                         {product.isBest ? "★ 베스트 " : "☆ 베스트"}
                       </button>
-
-
 
                       <button
                         type="button"
@@ -471,7 +474,7 @@ export function AdminProductForm() {
     setMessage("");
   };
 
-  const handleThumbnail = (event) => {
+  const handleThumbnail = async (event) => {
     const file = event.target.files?.[0];
     if (!file) return;
     if (!file.type.startsWith("image/")) {
@@ -485,14 +488,22 @@ export function AdminProductForm() {
     if (file.size > MAX_IMAGE_SIZE) {
       setErrors((current) => ({
         ...current,
-        thumbnail: "이미지는 10MB 이하만 선택할 수 있습니다.",
+        thumbnail: "이미지는 5MB 이하만 선택할 수 있습니다.",
       }));
       event.target.value = "";
       return;
     }
-    setErrors((current) => ({ ...current, thumbnail: "" }));
-    setThumbnail(URL.createObjectURL(file));
-    setMessage("");
+
+    try {
+      const url = await uploadImage(file); // 서버에 올리고 주소 받기
+      setThumbnail(url); // 입력칸과 미리보기에 주소 넣기
+      setErrors((current) => ({ ...current, thumbnail: "" }));
+      setMessage("");
+    } catch (error) {
+      setErrors((current) => ({ ...current, thumbnail: error.message }));
+    } finally {
+      event.target.value = ""; // 같은 파일을 다시 고를 수 있게 비우기
+    }
   };
 
   const removeThumbnail = () => {
@@ -501,28 +512,41 @@ export function AdminProductForm() {
     setErrors((current) => ({ ...current, thumbnail: "" }));
   };
 
-  const handleDetailImages = (event) => {
-    const accepted = [];
-    const rejected = [];
-    Array.from(event.target.files ?? []).forEach((file) => {
-      if (!file.type.startsWith("image/"))
+  // 상세페이지 버튼
+  const handleDetailImages = async (event) => {
+    const files = Array.from(event.target.files ?? []); // 고른 파일들을 배열로
+    event.target.value = ""; // 같은 파일을 다시 고를 수 있게 비우기
+
+    const rejected = []; // 실패한 파일 메시지
+    const tags = []; // 성공한 사진의 HTML
+
+    for (const file of files) {
+      if (!file.type.startsWith("image/")) {
         rejected.push(`${file.name}: 이미지 형식이 아님`);
-      else if (file.size > MAX_IMAGE_SIZE)
-        rejected.push(`${file.name}: 10MB 초과`);
-      else
-        accepted.push({
-          id: `${file.name}-${file.lastModified}-${Math.random()}`,
-          name: file.name,
-          url: URL.createObjectURL(file),
-        });
-    });
-    detailImageUrls.current.push(...accepted.map((file) => file.url));
-    setDetailFiles((current) => [...current, ...accepted]);
+        continue;
+      }
+      if (file.size > MAX_IMAGE_SIZE) {
+        rejected.push(`${file.name}: 5MB 초과`);
+        continue;
+      }
+      try {
+        const url = await uploadImage(file); // 한 장 업로드
+        tags.push(`<p class="center"><img src="${url}" alt=""></p>`);
+      } catch (error) {
+        rejected.push(`${file.name}: ${error.message}`);
+      }
+    }
+
+    // 성공한 사진 HTML을 상세 설명 끝에 붙이기
+    if (tags.length > 0) {
+      setDescription((current) =>
+        current ? `${current}\n${tags.join("\n")}` : tags.join("\n"),
+      );
+    }
     setErrors((current) => ({
       ...current,
       detailImages: rejected.join(" · "),
     }));
-    event.target.value = "";
   };
 
   const removeDetailImage = (file) => {
@@ -862,7 +886,7 @@ export function AdminProductForm() {
                 <small className="admin-field-error">{errors.thumbnail}</small>
               )}
               {/* 2차 이미지 파일 선택 UI 보존: 현재는 화면에서 숨김 */}
-              {SHOW_PHASE_TWO_UI && (
+              {SHOW_IMAGE_UPLOAD && (
                 <>
                   <input
                     ref={thumbnailInput}
@@ -914,21 +938,21 @@ export function AdminProductForm() {
             />
           </label>
           {/* 2차 상세 이미지 UI 보존: 현재는 화면에서 숨김 */}
-          {SHOW_PHASE_TWO_UI && (
+          {SHOW_IMAGE_UPLOAD && (
             <>
               <div className="admin-detail-upload">
                 <div>
                   <strong>상세 이미지</strong>
                   <p>
-                    선택 파일은 미리보기만 가능하며 업로드·HTML 삽입은 되지
-                    않습니다.
+                    사진을 고르면 업로드 후 상세 설명에 가운데 정렬로 자동
+                    추가됩니다. (jpg, png, webp · 5MB 이하)
                   </p>
                 </div>
                 <label className="admin-button admin-file-button">
                   이미지 파일 선택
                   <input
                     type="file"
-                    accept="image/*"
+                    accept="image/jpeg,image/png,image/webp"
                     multiple
                     onChange={handleDetailImages}
                   />
