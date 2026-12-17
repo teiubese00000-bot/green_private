@@ -612,12 +612,12 @@ export function AdminProductForm() {
     if (!name.trim()) next.name = "상품명을 입력해 주세요.";
     if (!category) next.category = "카테고리를 선택해 주세요.";
     if (basePrice === "" || !Number.isFinite(price) || price < 0)
-      next.basePrice = "기본가격은 0 이상으로 입력해 주세요.";
+      next.basePrice = "정상가는 0 이상으로 입력해 주세요.";
     if (
       discount !== null &&
       (!Number.isFinite(discount) || discount < 0 || discount > price)
     )
-      next.discountPrice = "할인가는 0 이상, 기본가격 이하여야 합니다.";
+      next.discountPrice = "판매가는 0 이상, 정상가 이하여야 합니다.";
     if (!thumbnail.trim()) next.thumbnail = "대표 이미지 주소를 입력해 주세요.";
     else if (thumbnail.trim().length > 500)
       next.thumbnail = "이미지 주소는 500자 이하여야 합니다.";
@@ -722,7 +722,7 @@ export function AdminProductForm() {
       const responseData = await response.json().catch(() => ({}));
 
       if (response.status === 400) {
-        // 백앤드의 고객센터 1. 할인가, 3.없는카테고리.... 백엔드에 정한 글 을 가져온다
+        // 백앤드의 고객센터 1. 판매가, 3.없는카테고리.... 백엔드에 정한 글 을 가져온다
         if (typeof responseData.message === "string") {
           setErrors({});
           setMessage(responseData.message);
@@ -847,13 +847,13 @@ export function AdminProductForm() {
             <span>02</span>
             <div>
               <h2>가격정보</h2>
-              <p>할인가격은 선택 입력이며 기본가격보다 높을 수 없습니다.</p>
+              <p>판매가는 선택 입력이며 정상가보다 높을 수 없습니다.</p>
             </div>
           </div>
           <div className="admin-form-grid admin-form-grid--three">
             <label className="admin-field">
               <span>
-                기본가격 <b>*</b>
+                정상가격 <b>*</b>
               </span>
               <div className="admin-input-suffix">
                 <input
@@ -872,7 +872,7 @@ export function AdminProductForm() {
               )}
             </label>
             <label className="admin-field">
-              <span>할인가격</span>
+              <span>판매가격</span>
               <div className="admin-input-suffix">
                 <input
                   type="number"

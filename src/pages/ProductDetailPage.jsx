@@ -179,6 +179,15 @@ export default function ProductDetailPage() {
             </section>
           </div>
         )}
+
+        <button
+          type="button"
+          className="product-detail-top"
+          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+          aria-label="맨 위로"
+        >
+          TOP
+        </button>
       </main>
       <Footer />
     </>
