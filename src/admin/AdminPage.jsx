@@ -195,7 +195,12 @@ export function AdminProductList() {
     setProducts(
       (
         current, // 바뀐 상품만 갈아끼우기
-      ) => current.map((item) => (item.id === data.id ? data : item)),
+      ) =>
+        current.map((item) =>
+          item.id === data.id
+            ? { ...data, stockQuantity: item.stockQuantity }
+            : item,
+        ),
     );
   }
 
@@ -361,16 +366,13 @@ export function AdminProductList() {
                     {product.basePrice.toLocaleString("ko-KR")}원
                   </td>
                   <td>
-                    {" "}
-                    재고 연결 전
-                    {/* <span
+                    <span
                       className={`admin-status${product.stockQuantity === 0 ? " is-muted" : ""}`}
                     >
                       {product.stockQuantity === 0
                         ? "품절"
-                        : `재고 ${product.stockQuantity}개`}
+                        : `${product.stockQuantity}개`}
                     </span>
-                    */}
                   </td>
                   <td>
                     <span
@@ -437,16 +439,14 @@ export function AdminProductForm() {
   const { productId } = useParams();
   const navigate = useNavigate();
   const isEditing = Boolean(productId);
-  const existingProduct = isEditing
-    ? sampleRows.find((product) => String(product.id) === productId)
-    : null;
-  const [name, setName] = useState(existingProduct?.name ?? "");
-  const [category, setCategory] = useState(existingProduct?.category ?? "");
-  const [basePrice, setBasePrice] = useState(
-    existingProduct ? String(existingProduct.price) : "",
-  );
+
+  const [name, setName] = useState("");
+  const [category, setCategory] = useState("");
+  const [basePrice, setBasePrice] = useState("");
+  const [loadError, setLoadError] = useState(""); // 수정할 상품을 못 불러왔을 때
+
   const [discountPrice, setDiscountPrice] = useState("");
-  const [thumbnail, setThumbnail] = useState(existingProduct?.image ?? "");
+  const [thumbnail, setThumbnail] = useState("");
   const [description, setDescription] = useState("");
   const [detailFiles, setDetailFiles] = useState([]);
   const [hasOptions, setHasOptions] = useState(false);
@@ -483,6 +483,35 @@ export function AdminProductForm() {
     }
     loadCategories();
   }, []);
+
+  // 수정 화면: 기존 상품 정보를 불러와서 칸 채우기
+  useEffect(() => {
+    if (!isEditing) return; // 등록 화면이면 할 일 없음
+
+    async function loadProduct() {
+      const response = await fetch(`/api/admin/products/${productId}`);
+      if (!response.ok) {
+        setLoadError("상품을 찾을 수 없습니다.");
+        return;
+      }
+      const p = await response.json();
+      setCategory(String(p.categoryId));
+      setName(p.name);
+      setBasePrice(String(p.basePrice));
+      setDiscountPrice(p.discountPrice == null ? "" : String(p.discountPrice));
+      setThumbnail(p.thumbnailUrl);
+      setDescription(p.description ?? "");
+      setIsVisible(p.isVisible);
+      setIsSalePaused(p.isSalePaused);
+      setIsBest(p.isBest);
+      setMetroFee(String(p.shippingFeeMetro));
+      setOtherFee(String(p.shippingFeeOther));
+      setVariants([
+        { ...newVariant(), stockQuantity: String(p.stockQuantity ?? 0) },
+      ]);
+    }
+    loadProduct();
+  }, [isEditing, productId]);
 
   const setVariantField = (index, field, value) => {
     setVariants((current) =>
@@ -636,13 +665,6 @@ export function AdminProductForm() {
     event.preventDefault();
     if (isSubmitting) return;
 
-    // 수정 화면은 아직 샘플이므로 이번 등록 API를 호출하지 않습니다.
-    if (isEditing) {
-      setMessage("상품 수정 기능은 아직 연결되지 않았습니다.");
-      setMessageIsError(true);
-      return;
-    }
-
     if (!validate()) {
       setMessage("입력 항목을 확인해 주세요.");
       setMessageIsError(true);
@@ -672,8 +694,12 @@ export function AdminProductForm() {
     try {
       const csrfToken = await getCsrfToken(); // 암구호 받기
 
-      const response = await fetch("/api/admin/products", {
-        method: "POST",
+      const url = isEditing
+        ? `/api/admin/products/${productId}` // 수정
+        : "/api/admin/products"; // 등록
+
+      const response = await fetch(url, {
+        method: isEditing ? "PUT" : "POST",
         headers: {
           "Content-Type": "application/json",
           "X-CSRF-TOKEN": csrfToken, //암구호 내기
@@ -681,10 +707,13 @@ export function AdminProductForm() {
         body: JSON.stringify(payload),
       });
 
-      if (response.status === 201) {
-        // response.status는 상태코드
+      if (response.ok) {
         navigate("/admin/products", {
-          state: { successMessage: "상품이 등록되었습니다." },
+          state: {
+            successMessage: isEditing
+              ? "상품이 수정되었습니다."
+              : "상품이 등록되었습니다.",
+          },
         });
         return;
       }
@@ -731,7 +760,7 @@ export function AdminProductForm() {
     }
   };
 
-  if (isEditing && !existingProduct) {
+  if (loadError) {
     return (
       <>
         <PageHeading
