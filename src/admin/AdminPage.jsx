@@ -346,10 +346,15 @@ export function AdminProductList() {
               {filteredProducts.map((product) => (
                 <tr key={product.id}>
                   <td>
-                    <div className="admin-product-cell">
+                    <Link
+                      className="admin-product-cell"
+                      to={`/products/${product.id}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
                       <img src={product.thumbnailUrl} alt="" />
                       <span>{product.name}</span>
-                    </div>
+                    </Link>
                   </td>
                   <td className="admin-number">
                     {/* id가 5자리고 앞을 0으로 채운다 */}

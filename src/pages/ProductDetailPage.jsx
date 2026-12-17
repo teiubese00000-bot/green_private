@@ -37,7 +37,7 @@ export default function ProductDetailPage() {
     product != null &&
     product.stockQuantity != null &&
     product.stockQuantity <= 0;
-
+  const salePaused = product != null && product.isSalePaused === true;
   return (
     <>
       <Header />
@@ -110,9 +110,9 @@ export default function ProductDetailPage() {
                 <button
                   className="product-detail-buy"
                   type="button"
-                  disabled={soldOut}
+                  disabled={soldOut || salePaused}
                 >
-                  {soldOut ? "품절" : "구매하기"}
+                  {salePaused ? "판매중지" : soldOut ? "품절" : "구매하기"}
                 </button>
                 <button className="product-detail-inquiry" type="button">
                   맞춤 제작 문의
