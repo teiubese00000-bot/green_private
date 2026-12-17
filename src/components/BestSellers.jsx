@@ -12,7 +12,7 @@ export default function BestSellers() {
     async function loadProducts() {
       const res =await fetch('/api/products/best') // 주문
       const data= await res.json()    // 봉투뜯기
-      console.log('베스셀러', data)     // 확인
+    
       setProducts(data)               // 창구에 바꿔라
       
     }
