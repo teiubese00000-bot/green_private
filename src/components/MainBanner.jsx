@@ -27,7 +27,7 @@ const slides = [
     position: "center 65%",
   },
 ];
-const slideInterval = 4000;
+const slideInterval = 2000;
 
 export default function MainBanner() {
   const [activeIndex, setActiveIndex] = useState(0);
